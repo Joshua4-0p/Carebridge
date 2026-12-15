@@ -1,0 +1,401 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/fraunces/opsz-italic.css";
+
+/* Desktop width but laptop height: a 1080p laptop at 125%/150% scaling gives the browser
+   about 1536x730 or 1280x620. Pages tighten vertical rhythm there so the first screen still
+   shows the thing people came for. Usage: short:pt-5, short:min-h-12 … */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 50rem));
+
+/*
+ * CareBridge design tokens, v2 "Clinical editorial" (docs/DESIGN_LANGUAGE.md).
+ * Colours are unchanged from v1; type, shape, elevation, glass and motion were re-derived
+ * from a study of 25 reference platforms (Apple, Stripe, Linear, One Medical, Oscar, Ada, NHS…).
+ * Never use raw hex in components; add a token here first.
+ */
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Editorial serif for display + headlines only (One Medical, Oscar, Ada, Teladoc, Maven). */
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  /* Reference codes, times, counts (Rx/referral codes, receipts). System font: zero bytes. */
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+
+  --color-brand-900: #0b3d2c;
+  --color-brand-800: #0d4a35;
+  --color-brand-700: #0f5a3c;
+  --color-brand-600: #17704b;
+  --color-brand-500: #2e8b5e;
+  --color-mint: #e4f1e8;
+  --color-mint-200: #cfe6d7;
+  --color-cream: #f6f7f1;
+  --color-ink-900: #0f1f17;
+  --color-ink-600: #4a5a52;
+  --color-ink-400: #7b8a82;
+  --color-line: #e3e8e4;
+  --color-urgent-red: #c62828;
+  --color-urgent-red-50: #fdecea;
+  --color-urgent-amber: #e8a317;
+  --color-urgent-amber-50: #fdf4e1;
+  --color-urgent-amber-ink: #7a5300;
+  --color-urgent-green: #2e7d32;
+  --color-urgent-green-50: #e8f3e9;
+  /* Text on green-50 (the base green is 4.5:1 there, too close to the AA line). */
+  --color-urgent-green-ink: #1e5b22;
+
+  /* Illustration + "ground" band only */
+  --color-land-haze: #f3efe4;
+  --color-land-far: #a9c7b6;
+  --color-land-mid: #5f9478;
+  --color-land-near: #2e6b4e;
+  --color-ground: #0f3d2b;
+
+  /*
+   * Shape scale. v1 used 24–40px everywhere, which read as toy-like; the references keep
+   * cards at 14–24px and save large radii for hero panels. Buttons and chips stay pills.
+   */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+
+  /* Hairline + soft layered shadow (Airbnb/Notion pattern), instead of one blurry drop. */
+  --shadow-elev-1: 0 0 0 1px rgb(15 31 23 / 0.06), 0 1px 2px rgb(15 31 23 / 0.04), 0 2px 8px rgb(15 31 23 / 0.04);
+  --shadow-elev-2: 0 0 0 1px rgb(15 31 23 / 0.05), 0 2px 6px rgb(15 31 23 / 0.05), 0 12px 32px rgb(15 31 23 / 0.09);
+  --shadow-float: 0 0 0 1px rgb(15 31 23 / 0.05), 0 8px 20px rgb(15 31 23 / 0.08), 0 28px 60px rgb(15 31 23 / 0.14);
+  --shadow-phone: 0 30px 60px rgb(15 31 23 / 0.25);
+
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    @apply bg-cream font-sans text-ink-900 antialiased;
+    -webkit-tap-highlight-color: transparent;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+  /* No body background: ambient backdrops sit at -z-10 and body paint would cover them. */
+  body {
+    @apply text-[16px] leading-[24px];
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink-900;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Accent phrase inside a serif heading: italic, brand green (One Medical / Maven pattern). */
+  :is(h1, h2, h3, p, span) > em.accent,
+  .accent {
+    font-style: italic;
+    font-weight: inherit;
+    color: var(--color-brand-600);
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--color-mint-200);
+    color: var(--color-brand-900);
+  }
+}
+
+/* ---------- Type scale ----------
+ * Display + headline-l/m: Fraunces, medium weight, tight leading (serif carries warmth;
+ * weight carries hierarchy, not 800-black). Everything from headline-s down: Inter.
+ */
+@utility text-display-xl {
+  font-family: var(--font-display);
+  font-weight: 420;
+  font-size: clamp(46px, min(7vw, 12svh), 104px);
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+}
+@utility text-display-l {
+  font-family: var(--font-display);
+  font-weight: 420;
+  font-size: clamp(38px, min(4.8vw, 8.5svh), 68px);
+  line-height: 1.02;
+  letter-spacing: -0.024em;
+}
+@utility text-display-m {
+  font-family: var(--font-display);
+  font-weight: 440;
+  font-size: clamp(30px, min(3.3vw, 6.2svh), 48px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+@utility text-headline-l {
+  font-family: var(--font-display);
+  font-weight: 460;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.016em;
+}
+@utility text-headline-m {
+  font-family: var(--font-display);
+  font-weight: 480;
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.012em;
+}
+@utility text-headline-s {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.012em;
+}
+@utility text-title-l {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.008em;
+}
+@utility text-title-m {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.005em;
+}
+@utility text-body-l {
+  font-size: 16px;
+  line-height: 25px;
+}
+@utility text-body-m {
+  font-size: 14px;
+  line-height: 21px;
+}
+@utility text-label-l {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+}
+@utility text-label-m {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.002em;
+}
+@utility eyebrow {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-brand-600);
+}
+/* Reference codes and numbers that must line up (Rx codes, receipts, counts). */
+@utility text-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Glass (chrome only) ----------
+ * Apple's own chrome is crisp, not plasticky: high fill, strong blur + saturation, a
+ * hairline edge and a soft shadow. Used for nav, tab bar, top bars, toasts and small
+ * controls over imagery. Never behind reading content (lists, forms, chat).
+ */
+@utility glass {
+  background: rgb(255 255 255 / 0.66);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 0 0 0.5px rgb(15 31 23 / 0.08),
+    0 6px 20px -6px rgb(15 31 23 / 0.16);
+}
+/* Chrome that scrolls over dark bands (public nav, tab bar): dense enough that the
+   brand-900/ground behind it doesn't turn the fill grey and drop text contrast. */
+@utility glass-strong {
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 0.5px rgb(15 31 23 / 0.08),
+    0 10px 32px -10px rgb(15 31 23 / 0.2);
+}
+/* Glass on dark surfaces (ground band, brand hero) */
+@utility glass-dark {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 18px 40px -14px rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    background: rgb(255 255 255 / 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: var(--color-line);
+  }
+  .glass-dark {
+    background: var(--color-brand-800);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ---------- Shapes ----------
+ * v1's asymmetric M3 corners are retired: every surface uses one radius from the scale.
+ * The names stay so existing screens keep compiling; they now resolve to a uniform xl.
+ */
+@utility shape-bl {
+  border-radius: var(--radius-xl);
+}
+@utility shape-br {
+  border-radius: var(--radius-xl);
+}
+@utility shape-tl {
+  border-radius: var(--radius-xl);
+}
+@utility shape-tr {
+  border-radius: var(--radius-xl);
+}
+
+/* Surfaces. `surface` = the default reading card; `surface-tint` = mint tonal block. */
+@utility surface {
+  background: white;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-elev-1);
+}
+@utility surface-tint {
+  background: var(--color-mint);
+  border-radius: var(--radius-lg);
+}
+
+/* Fine grid used behind product vignettes (Stripe/Linear framing). */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(15 31 23 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 31 23 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+/* Soft grain-free paper glow at the top of app pages (replaces v1's drifting blobs). */
+@utility bg-paper {
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgb(207 230 215 / 0.55), transparent 60%),
+    radial-gradient(90% 50% at 100% 0%, rgb(243 239 228 / 0.9), transparent 60%),
+    var(--color-cream);
+}
+
+/* Fades a scenery layer in from the top so a cropped sky never shows a hard seam. */
+@utility fade-top {
+  mask-image: linear-gradient(to bottom, transparent, black 22%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 22%);
+}
+@utility container-page {
+  @apply mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10;
+}
+@utility section-y {
+  @apply py-16 lg:py-28;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Slow ambient drift for landscape mist */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.06);
+  }
+}
+@keyframes mist {
+  0%,
+  100% {
+    transform: translateX(-2%);
+  }
+  50% {
+    transform: translateX(2%);
+  }
+}
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@utility animate-drift {
+  animation: drift 18s ease-in-out infinite;
+}
+@utility animate-mist {
+  animation: mist 14s ease-in-out infinite;
+}
+@utility animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+/* Loading skeleton: a cream block with a light sweep (content-shaped, not a spinner). */
+@keyframes sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@utility skeleton {
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.7) 50%,
+      transparent 70%
+    )
+    var(--color-cream);
+  background-size: 200% 100%;
+  animation: sweep 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

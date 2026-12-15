@@ -1,0 +1,5 @@
+{
+  "enabledPlugins": {
+    "aws-serverless@anthropic-plugin-directory": true
+  }
+}
