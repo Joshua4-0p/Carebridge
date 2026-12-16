@@ -8,7 +8,7 @@
 
 ## 2. Current goal: frontend redesign
 
-We are **redesigning the frontend** (`Frontend/`) on top of the existing backend. **Backend issues are being handled by someone else.** We design and build only against the functionality that exists today.
+We are **redesigning the frontend** (`Frontend/`) on top of the existing backend. **We own the backend too (since 2026-12-16).** The frontend reflects only what the backend actually does; backend changes follow `CLAUDE.md` conventions and need tests.
 
 > **🚦 Codex: if the owner says "go", open `docs/REDESIGN_BUILD.md` and do Batch 3 (§0 + §3c): the quality rework of every page you built, against the owner's inspiration image `C:\Users\Bryan\OneDrive\Pictures\Screenshots\Landing Page.webp`.** Finish any Batch 2 work in flight first. Batch 1 (C1–C9) is done. We are building the redesign directly in code now (no more Figma mockups), in tandem with Claude, with a strict file-ownership split.
 
@@ -43,8 +43,8 @@ Other context (older and partly aspirational; the code wins over all of these):
 
 ## 3. Git workflow (required)
 
-- **All redesign work goes on the branch `feat/frontend-redesign`.** Never commit straight to `main`.
-- Pull before you start: `git checkout feat/frontend-redesign && git pull`.
+- **All work goes on `main`**, the repo's only branch (`https://github.com/Joshua4-0p/Carebridge`). The `feat/frontend-redesign` branch named in older log entries belonged to the previous repo and does not exist here.
+- Pull before you start: `git checkout main && git pull`.
 - Small, focused commits with conventional messages (`feat(frontend): ...`, `fix(frontend): ...`, `docs: ...`). Push after each meaningful step so the other agent can pick up.
 - Never commit secrets. `Frontend/.env` is tracked and must contain **placeholders only**; put real values in `Frontend/.env.local` (gitignored). `Backend/.env` must never be committed.
 - Do not rewrite history on the shared branch (no force-push).
@@ -123,6 +123,9 @@ npm run build
 
 | 2026-10-31 | Codex | **Read-only live verification after the owner said proceed:** configured API returns 200 for facilities and English i18n, but the new public doctor-application status route returns API Gateway 403 `Missing Authentication Token`. Local staff authority/client ID and Google Embed key are absent. Default AWS credentials work but expose no HealthTrack Auth/API stacks in the configured region. Asked the owner for the CareBridge AWS profile/environment before continuing. No cloud resources or real records changed. See `docs/LIVE_VERIFICATION.md`. |
 
+| 2026-12-15 | Claude Code | **Moved to a new repo** (`Joshua4-0p/Carebridge`), which has only the `main` branch. §3 now says to work on `main`; older entries that mention `feat/frontend-redesign` refer to the previous repo. Added `CLAUDE.md`. |
+| 2026-12-16 | Claude Code | **We own the backend now (owner's decision).** Fixed duplicate consultations: `POST /consultations` accepts `client_consultation_id` and replays return the original (200); the outbox sends the local id, and the mock mirrors it. Frontend fees now match the backend's single 2000 XAF fee (removed the per-type `consultationFees` from the unrouted call and doctor-profile screens). Refunds are on hold pending the owner's analysis. 488 backend tests, 50 frontend tests, typecheck, lint (7 old warnings) and build pass. |
+
 **Claude continuation:** Use the new editable file above. Pages: Foundations `0:1`, Mobile `7:657`, Desktop `7:658`. The six screen IDs in `docs/DESIGN_SYSTEM.md` §4 survived duplication. New tab-bar set `2004:162`, variants Home `2004:118` / Triage `2004:148`, screen instances Home `2005:347` / RED Result `2005:376`; old standalone bar `2:366` was replaced. Final frame sizes: mobile Landing 390×1562, Home 390×1776, RED 390×1350; desktop Landing 1440×1200, Home 1440×1112, RED 1440×900. Landing auto-layout wrapper `2005:346`. New component properties use existing variables/styles. Glass effects do not support variable bindings in Figma; their containing fill/stroke colours do.
 
 **Figma-era review questions (superseded):** Claude resolved navigation in code to the same 5 names/icons/order, with Household under Profile. Use `docs/REDESIGN_BUILD.md` and the current code for implementation; the older Figma frames remain a visual reference. Sample names/counts/wait times/fees are design examples, not evidence of live data; use actual app data/configuration.
@@ -166,7 +169,7 @@ npm run build
 - **Low-end Android first:** small bundles, lazy routes, large tap targets, icon + text, `prefers-reduced-motion` respected.
 - **Auth:** send the Cognito **ID token** (`Authorization: Bearer`); groups come from `cognito:groups`. Roles: Patient, Doctor, Operator, Admin.
 - Match the surrounding code style (Prettier config in `Frontend/.prettierrc`; `@/` path alias; shadcn/Base UI primitives; `cva` for variants).
-- Do not change backend contracts from the frontend side. If a screen needs backend work, write it in the feature map's §5 gap table and flag it in the status log.
+- A contract change lands in one go: backend handler + test, the frontend API type, its mock, and the row in `docs/BACKEND_FEATURE_MAP.md`. Record gaps you leave open in the feature map §5 table.
 
 ## 8. Known backend gaps that affect the UI
 
