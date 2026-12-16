@@ -44,13 +44,6 @@ export const env = {
   osmTileUrl:
     e.VITE_OSM_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   googleMapsEmbedKey: e.VITE_GOOGLE_MAPS_EMBED_API_KEY ?? "",
-  // Used only by the unrouted rides, call and doctor-profile screens; the backend
-  // charges one server-side fee (consultationFeeXaf).
-  consultationFees: {
-    general: 2500,
-    specialist: 5000,
-    lab: 2000,
-  },
   operatorPhone: "673107072",
   rideBaseRateXafPerKm: 200,
 }

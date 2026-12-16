@@ -33,7 +33,7 @@ const DOCTORS: DoctorProfile[] = [
     available: true,
     rating: 4.9,
     consultations: 1240,
-    fee: env.consultationFees.general,
+    fee: env.consultationFeeXaf,
   },
   {
     id: "dr-002",
@@ -45,7 +45,7 @@ const DOCTORS: DoctorProfile[] = [
     available: true,
     rating: 4.8,
     consultations: 890,
-    fee: env.consultationFees.general,
+    fee: env.consultationFeeXaf,
   },
   {
     id: "dr-003",
@@ -57,7 +57,7 @@ const DOCTORS: DoctorProfile[] = [
     available: false,
     rating: 4.9,
     consultations: 2100,
-    fee: env.consultationFees.general,
+    fee: env.consultationFeeXaf,
   },
   {
     id: "dr-004",
@@ -69,7 +69,7 @@ const DOCTORS: DoctorProfile[] = [
     available: true,
     rating: 4.9,
     consultations: 680,
-    fee: env.consultationFees.specialist,
+    fee: env.consultationFeeXaf,
   },
   {
     id: "dr-005",
@@ -81,7 +81,7 @@ const DOCTORS: DoctorProfile[] = [
     available: true,
     rating: 5.0,
     consultations: 1120,
-    fee: env.consultationFees.specialist,
+    fee: env.consultationFeeXaf,
   },
   {
     id: "dr-006",
@@ -93,7 +93,7 @@ const DOCTORS: DoctorProfile[] = [
     available: false,
     rating: 4.7,
     consultations: 960,
-    fee: env.consultationFees.specialist,
+    fee: env.consultationFeeXaf,
   },
   {
     id: "dr-007",
@@ -105,7 +105,7 @@ const DOCTORS: DoctorProfile[] = [
     available: true,
     rating: 4.8,
     consultations: 540,
-    fee: env.consultationFees.specialist,
+    fee: env.consultationFeeXaf,
   },
   {
     id: "lab-001",
@@ -117,7 +117,7 @@ const DOCTORS: DoctorProfile[] = [
     available: true,
     rating: 4.9,
     consultations: 2400,
-    fee: env.consultationFees.lab,
+    fee: env.consultationFeeXaf,
   },
   {
     id: "lab-002",
@@ -129,7 +129,7 @@ const DOCTORS: DoctorProfile[] = [
     available: true,
     rating: 4.8,
     consultations: 1680,
-    fee: env.consultationFees.lab,
+    fee: env.consultationFeeXaf,
   },
 ]
 
@@ -139,21 +139,21 @@ const CATEGORIES: { key: DoctorCategory; label: string; icon: React.ElementType;
     label: "General Practitioners",
     icon: Stethoscope,
     description: "Family medicine, common illnesses, wellness check-ups",
-    fee: env.consultationFees.general,
+    fee: env.consultationFeeXaf,
   },
   {
     key: "specialist",
     label: "Specialists",
     icon: UserCog,
     description: "Cardiology, OB/GYN, paediatrics, dermatology & more",
-    fee: env.consultationFees.specialist,
+    fee: env.consultationFeeXaf,
   },
   {
     key: "lab",
     label: "Lab Technicians",
     icon: FlaskConical,
     description: "Blood work, urinalysis, microbiology, parasite screens",
-    fee: env.consultationFees.lab,
+    fee: env.consultationFeeXaf,
   },
 ]
 

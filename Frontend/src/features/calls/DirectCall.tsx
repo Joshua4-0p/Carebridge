@@ -1,4 +1,4 @@
-import { Phone, CheckCircle, Clock, CreditCard, Stethoscope, FlaskConical, UserCog } from "lucide-react"
+import { Phone, CheckCircle, Clock, CreditCard, Stethoscope } from "lucide-react"
 import { PageHeader } from "@/design/components/primitives"
 import { Reveal, StaggerContainer, StaggerItem } from "@/design/motion"
 import { env } from "@/config/env"
@@ -27,10 +27,9 @@ const STEPS = [
   },
 ]
 
+// One server-side fee for every consultation (Backend config consultation_fee_xaf).
 const FEES = [
-  { label: "General consultation", fee: env.consultationFees.general, icon: Stethoscope },
-  { label: "Specialist consultation", fee: env.consultationFees.specialist, icon: UserCog },
-  { label: "Lab test request", fee: env.consultationFees.lab, icon: FlaskConical },
+  { label: "Consultation", fee: env.consultationFeeXaf, icon: Stethoscope },
 ]
 
 export default function DirectCall() {
@@ -60,7 +59,7 @@ export default function DirectCall() {
 
       {/* Fees */}
       <section>
-        <h2 className="mb-3 text-[16px] font-bold">Consultation fees</h2>
+        <h2 className="mb-3 text-[16px] font-bold">Consultation fee</h2>
         <div className="flex flex-col gap-2">
           {FEES.map((f) => (
             <div key={f.label} className="flex items-center gap-3 rounded-[14px] border border-line bg-white px-4 py-3">
