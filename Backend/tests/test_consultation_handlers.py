@@ -416,3 +416,37 @@ def test_post_consultation_on_behalf_member(aws_tables):
     assert resp["statusCode"] == 400
     resp = post_consultation(_event("u2", body={"complaint": "x", "on_behalf_member_id": "m1"}), None)
     assert resp["statusCode"] == 400
+
+
+# -- post_consultation is idempotent on client_consultation_id ------------------
+# The phone retries a create whose response was lost (offline outbox); it must not
+# produce a second consultation.
+
+def _consultation_count():
+    return boto3.resource("dynamodb", region_name="us-east-1").Table("test-consultations").scan()["Count"]
+
+
+def test_post_consultation_retry_with_same_client_id_returns_same_consultation(aws_tables):
+    body = {"complaint": "fever", "client_consultation_id": "01JFZ0000000000000000000AB"}
+    first = post_consultation(_event("u1", body=body), None)
+    retry = post_consultation(_event("u1", body=body), None)
+    assert first["statusCode"] == 201
+    assert retry["statusCode"] == 200
+    assert json.loads(retry["body"])["consultation_id"] == json.loads(first["body"])["consultation_id"]
+    assert _consultation_count() == 1
+
+
+def test_post_consultation_same_client_id_from_two_users_creates_two(aws_tables):
+    body = {"complaint": "fever", "client_consultation_id": "01JFZ0000000000000000000AB"}
+    a = json.loads(post_consultation(_event("u1", body=body), None)["body"])
+    b = json.loads(post_consultation(_event("u2", body=body), None)["body"])
+    assert a["consultation_id"] != b["consultation_id"]
+    assert b["patient_id"] == "u2"
+    assert _consultation_count() == 2
+
+
+@pytest.mark.parametrize("bad", [123, "", "x" * 65, "has space"])
+def test_post_consultation_rejects_invalid_client_id(aws_tables, bad):
+    resp = post_consultation(_event("u1", body={"complaint": "x", "client_consultation_id": bad}), None)
+    assert resp["statusCode"] == 400
+    assert _consultation_count() == 0

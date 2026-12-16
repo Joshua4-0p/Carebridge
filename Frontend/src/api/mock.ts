@@ -376,10 +376,20 @@ const routes: [string, RegExp, Handler][] = [
         : undefined
       if (triageId && (!triage || triage.user_id !== sub))
         throw new ApiError(400, "triage_result_id not found")
+      // Like the backend: a retry with the same client id returns the consultation already made.
+      const clientId = body.client_consultation_id
+      if (
+        clientId !== undefined &&
+        !(typeof clientId === "string" && /^[\w-]{1,64}$/.test(clientId))
+      )
+        throw new ApiError(400, "client_consultation_id is invalid")
+      const id = clientId ? `${sub}:${clientId}` : crypto.randomUUID()
+      const existing = data.consultations.find((c) => c.consultation_id === id)
+      if (existing) return existing
       const memberId = (body.on_behalf_member_id as string) || null
       const now = Date.now()
       const item: Consultation = {
-        consultation_id: crypto.randomUUID(),
+        consultation_id: id,
         patient_id: memberId ? `${sub}#${memberId}` : sub,
         phone_owner_id: sub,
         on_behalf_member_id: memberId,

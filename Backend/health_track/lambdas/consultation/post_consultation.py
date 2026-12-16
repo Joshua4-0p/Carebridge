@@ -1,9 +1,14 @@
-import boto3, json, logging, os, time, uuid
+import boto3, json, logging, os, re, time, uuid
+from botocore.exceptions import ClientError
 from health_track_common import access, events
 from health_track_common.response import ok, err
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
+CLIENT_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+# Fixed forever: changing it would stop retries from matching consultations already created.
+CLIENT_ID_NAMESPACE = uuid.UUID("6f1c2a3e-8b0d-4f5e-9a7c-2d4b6e8f0a1c")
 
 
 def handler(event, context):
@@ -54,7 +59,15 @@ def handler(event, context):
         else:
             triage_result_id = None
 
-        consultation_id = str(uuid.uuid4())
+        # Idempotency: the phone sends its local id with every retry of the same create, so the
+        # same (caller, client id) always maps to the same consultation_id.
+        client_id = body.get("client_consultation_id")
+        if client_id is None:
+            consultation_id = str(uuid.uuid4())
+        elif isinstance(client_id, str) and CLIENT_ID_RE.fullmatch(client_id):
+            consultation_id = str(uuid.uuid5(CLIENT_ID_NAMESPACE, f"{user_id}:{client_id}"))
+        else:
+            return err(400, "client_consultation_id must be 1-64 letters, digits, '-' or '_'")
         now = int(time.time() * 1000)
 
         item = {
@@ -73,7 +86,15 @@ def handler(event, context):
             "urgency_created":      f"{urgency or 'GREEN'}#{now}",
         }
 
-        consultation_table.put_item(Item=item)
+        try:
+            consultation_table.put_item(Item=item, ConditionExpression="attribute_not_exists(consultation_id)")
+        except ClientError as e:
+            if e.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
+            existing = consultation_table.get_item(Key={"consultation_id": consultation_id}).get("Item") or {}
+            if existing.get("phone_owner_id") != user_id:
+                return err(409, "Consultation already exists")
+            return ok(existing)  # a retry of a create that already succeeded
         events.record("consultation.created")
         return ok(item, status_code=201)
 

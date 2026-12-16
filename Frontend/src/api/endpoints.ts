@@ -64,6 +64,8 @@ export const triageApi = {
 
 export interface NewConsultation {
   complaint: string
+  /** The local id; retries send it again so the server never creates a duplicate. */
+  client_consultation_id: string
   patient_id?: string
   on_behalf_member_id?: string | null
   triage_result_id?: string | null

@@ -94,6 +94,7 @@ async function syncConsultation(item: OutboxItem) {
   await setRecordState("consultation", item.ref, "syncing")
   try {
     const created = await consultApi.create({
+      client_consultation_id: rec.local_id,
       complaint: rec.complaint,
       patient_id: rec.patient_id,
       on_behalf_member_id: rec.on_behalf_member_id,

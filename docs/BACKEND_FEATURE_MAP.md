@@ -107,7 +107,7 @@ Rules (about 38) live in `Backend/health_track/lambdas/triage/rules/` and are mi
 
 | Method & path | Auth | Request | Response |
 |---|---|---|---|
-| `POST /consultations` | 🔑 | `{ complaint (required), triage_result_id?, urgency?, on_behalf_member_id?, patient_id? }` | `201 Consultation`, status `pending_payment` |
+| `POST /consultations` | 🔑 | `{ complaint (required), client_consultation_id?, triage_result_id?, on_behalf_member_id? }` (`patient_id`/`urgency` in the body are ignored) | `201 Consultation`, status `pending_payment`; replaying the same `client_consultation_id` (1–64 of `A-Z a-z 0-9 _ -`) returns the original with `200` |
 | `GET /consultations` | 🔑 | – | Patient: own (by `patient_id`). Doctor: `paid` + `open`. `{ consultations, count }` |
 | `GET /consultations/{id}` | 👤 or 🩺 | – | `{ consultation, messages[] }` (messages oldest first) |
 | `POST /consultations/{id}/messages` | 🔑 | `{ content_type: "text"\|"voice_note", text_body?, voice_note_key?, duration_seconds?, client_message_id? }` | `201 Message`; replaying a `client_message_id` returns the original with `200` |
